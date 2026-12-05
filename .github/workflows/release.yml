@@ -27,7 +27,7 @@ jobs:
           auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
           git -c "http.extraheader=$auth" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
           git checkout --quiet --force FETCH_HEAD
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Tag must match the package version
