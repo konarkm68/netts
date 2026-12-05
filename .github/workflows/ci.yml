@@ -18,7 +18,20 @@ jobs:
         python: ["3.10", "3.12", "3.13", "3.14"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (works for SHA-1 and SHA-256 repositories)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REMOTE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          # actions/checkout cannot fetch a SHA-256 repository (it starts a SHA-1 one), so do it by hand.
+          set -euo pipefail
+          fmt=sha1; [ "${#GITHUB_SHA}" -eq 64 ] && fmt=sha256
+          git init --quiet --object-format="$fmt" .
+          git remote add origin "$REMOTE_URL"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          git -c "http.extraheader=$auth" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --quiet --force FETCH_HEAD
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
@@ -31,7 +44,20 @@ jobs:
     name: reproducible install from requirements.lock
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (works for SHA-1 and SHA-256 repositories)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REMOTE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          # actions/checkout cannot fetch a SHA-256 repository (it starts a SHA-1 one), so do it by hand.
+          set -euo pipefail
+          fmt=sha1; [ "${#GITHUB_SHA}" -eq 64 ] && fmt=sha256
+          git init --quiet --object-format="$fmt" .
+          git remote add origin "$REMOTE_URL"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          git -c "http.extraheader=$auth" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --quiet --force FETCH_HEAD
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -44,7 +70,20 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (works for SHA-1 and SHA-256 repositories)
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REMOTE_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          # actions/checkout cannot fetch a SHA-256 repository (it starts a SHA-1 one), so do it by hand.
+          set -euo pipefail
+          fmt=sha1; [ "${#GITHUB_SHA}" -eq 64 ] && fmt=sha256
+          git init --quiet --object-format="$fmt" .
+          git remote add origin "$REMOTE_URL"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')"
+          git -c "http.extraheader=$auth" fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout --quiet --force FETCH_HEAD
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

@@ -17,4 +17,5 @@ First packaged release.
   PowerShell, `netts --doctor` checks the interop.
 * Fix: `netts --web` now forces Flet's HTTP web server (Flet started a non-HTTP socket server when a display
   such as WSLg was present, so browsers got no answer).
+* CI: hash-agnostic checkout (works for SHA-256 repositories).
 * `netts` command, `--web` mode bound to localhost by default, MIT licence.

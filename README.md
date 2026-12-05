@@ -155,6 +155,9 @@ Tests are offline. CI (`.github/workflows/ci.yml`) runs lint and tests on Ubuntu
 warning. `release.yml` runs the same checks, then builds and publishes a release only for a `vX.Y.Z` tag that
 matches `netts.__version__`.
 
+CI uses its own checkout step instead of `actions/checkout`, because that action cannot fetch a
+SHA-256 Git repository; the step works for SHA-1 and SHA-256 repositories alike.
+
 Releasing: bump `__version__` and `CHANGELOG.md`, push, wait for green CI, then `git tag vX.Y.Z && git push --tags`.
 When you upgrade Flet, re-run the tests, update `TESTED_FLET` in `netts/compat.py`, the ranges in
 `pyproject.toml` and `requirements.lock` together.
