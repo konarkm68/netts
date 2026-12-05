@@ -1,0 +1,28 @@
+{
+    "ports": {
+        "tcp": {
+            "21": "File Transfer Protocol (FTP)",
+            "22": "Secure Shell (SSH)",
+            "23": "Telnet",
+            "25": "Simple Mail Transfer Protocol (SMTP)",
+            "53": "Domain Name System (DNS)",
+            "80": "Hypertext Transfer Protocol (HTTP)",
+            "110": "Post Office Protocol v3 (POP3)",
+            "143": "Internet Message Access Protocol (IMAP)",
+            "443": "HTTP Secure (HTTPS)",
+            "445": "Server Message Block (SMB)",
+            "465": "SMTP over TLS (SMTPS)",
+            "587": "SMTP Submission",
+            "993": "IMAP over TLS (IMAPS)",
+            "995": "POP3 over TLS (POP3S)",
+            "3306": "MySQL / MariaDB",
+            "3389": "Remote Desktop Protocol (RDP)",
+            "5432": "PostgreSQL",
+            "8080": "HTTP Alternate"
+        },
+        "udp": {
+            "53": "Domain Name System (DNS)",
+            "123": "Network Time Protocol (NTP)"
+        }
+    }
+}

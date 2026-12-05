@@ -1,0 +1,8 @@
+dnspython>=2.4
+flet>=1.0
+flet-web>=1.0       # needed for `netts --web`
+flet-desktop>=1.0   # needed for the desktop window
+pandas>=2.0
+psutil>=5.9
+requests>=2.31
+speedtest-cli>=2.1
