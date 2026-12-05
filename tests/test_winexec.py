@@ -130,3 +130,17 @@ def test_ping_tracert_and_mtu_use_the_windows_programs(monkeypatch):
     assert winexec.path_mtu("example.com").iloc[0]["Path MTU"] == 1428
     assert winexec.path_mtu("2606:4700:4700::1111").iloc[0]["Verdict"] == "Not supported for IPv6 on this OS."
     assert winexec.ping_quality("example.com", 3).iloc[0]["Received"] == 3
+
+
+def test_ipv4_mapped_addresses_are_unwrapped(monkeypatch):
+    assert winexec._unmap("::ffff:127.0.0.1") == "127.0.0.1"
+    assert winexec._unmap("::FFFF:10.1.2.3") == "10.1.2.3"
+    assert winexec._unmap("2606:4700::1111") == "2606:4700::1111" and winexec._unmap(None) is None
+    fake_ps(monkeypatch, [{"Addr": "::ffff:93.184.216.34", "Ok": True, "Ms": 5.0, "Err": ""}])
+    assert winexec.tcp_test("example.com", 443).iloc[0]["RemoteAddress"] == "93.184.216.34"
+
+
+def test_port_scan_waits_long_enough_for_windows_to_report_refused_ports(monkeypatch):
+    sent = fake_ps(monkeypatch, [{"Port": 1, "State": "closed", "Ms": None}])
+    winexec.port_scan("example.com", [1])
+    assert "-lt 3500" in sent[0] and "__WAIT__" not in sent[0]

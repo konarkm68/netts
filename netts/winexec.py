@@ -47,6 +47,13 @@ def _first(data: Optional[list]) -> dict:
     return (data or [{}])[0] or {}
 
 
+def _unmap(addr):
+    """'::ffff:1.2.3.4' (an IPv4 address seen through a dual-stack socket) -> '1.2.3.4'."""
+    if isinstance(addr, str) and addr.lower().startswith("::ffff:") and "." in addr:
+        return addr[7:]
+    return addr
+
+
 def _now() -> str:
     return datetime.now().isoformat(sep=" ")
 
@@ -117,7 +124,7 @@ $r = [ordered]@{Addr=$null; Ok=$false; Ms=$null; Err=''};
 try {
   $sw = [Diagnostics.Stopwatch]::StartNew(); $c = New-Object Net.Sockets.TcpClient;
   $t = $c.ConnectAsync('__HOST__', __PORT__);
-  if ($t.Wait(3000) -and $c.Connected) {
+  if ($t.Wait(4000) -and $c.Connected) {
     $r.Ok = $true; $r.Ms = [math]::Round($sw.Elapsed.TotalMilliseconds, 3);
     $r.Addr = $c.Client.RemoteEndPoint.Address.ToString()
   } else { $r.Err = 'timed out' }
@@ -132,7 +139,7 @@ def tcp_test(host: str, port: int) -> pd.DataFrame:
         raise ValueError("Port must be between 1 and 65535")
     d = _first(_ps(_TCP, 30, HOST=host, PORT=port))
     return pd.DataFrame([{
-        "datetimestamp": _now(), "ComputerName": host, "RemoteAddress": d.get("Addr"), "RemotePort": port,
+        "datetimestamp": _now(), "ComputerName": host, "RemoteAddress": _unmap(d.get("Addr")), "RemotePort": port,
         "TcpTestSucceeded": bool(d.get("Ok")), "LatencyMs": d.get("Ms"),
         "Error": d.get("Err") or ("" if d else "PowerShell returned no result")}])
 
@@ -142,7 +149,7 @@ $ports = @(__PORTS__); $jobs = @();
 foreach ($p in $ports) { $c = New-Object Net.Sockets.TcpClient;
   $jobs += [pscustomobject]@{P=$p; C=$c; T=$c.ConnectAsync('__HOST__', $p); Ms=$null} };
 $sw = [Diagnostics.Stopwatch]::StartNew();
-while ($sw.ElapsedMilliseconds -lt 1500) {
+while ($sw.ElapsedMilliseconds -lt __WAIT__) {
   $pending = 0;
   foreach ($j in $jobs) { if ($j.T.IsCompleted) { if ($j.Ms -eq $null) { $j.Ms = $sw.ElapsedMilliseconds } } else { $pending++ } };
   if ($pending -eq 0) { break }; Start-Sleep -Milliseconds 20
@@ -164,7 +171,8 @@ $out | ConvertTo-Json -Compress
 def port_scan(host: str, ports: Optional[list] = None) -> pd.DataFrame:
     host = validate_host(host)
     ports = [int(p) for p in (ports or sorted(COMMON_TCP_PORTS))]
-    data = _ps(_PORTS, 60, HOST=host, PORTS=",".join(map(str, ports)))
+    # Windows reports a refused connection only after about 2 s (it retries the SYN), so wait 3.5 s
+    data = _ps(_PORTS, 60, HOST=host, PORTS=",".join(map(str, ports)), WAIT=3500)
     return pd.DataFrame([{"Port": d["Port"], "Service": COMMON_TCP_PORTS.get(d["Port"], ""),
                           "State": d["State"], "LatencyMs": d.get("Ms")} for d in data or []],
                         columns=["Port", "Service", "State", "LatencyMs"])
